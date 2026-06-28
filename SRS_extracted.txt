@@ -1,0 +1,681 @@
+SOFTWARE REQUIREMENTS SPECIFICATION
+Internship Project Documentation
+RetinaCare AI
+Intelligent Diabetic Retinopathy Detection
+Project Type: AI-Powered Healthcare Web Application
+Field
+Details
+Document Type
+Software Requirements Specification (SRS)
+Project Name
+RetinaCare AI
+Version
+1.0
+Status
+Final
+Classification
+Confidential — Internship Project
+Table Of Contents
+1. Introduction4
+1.1 Purpose4
+1.2 Scope4
+1.3 Intended Audience4
+1.4 Definitions and Abbreviations4
+1.5 References5
+2. Project Overview6
+2.1 Problem Statement6
+2.2 Existing System & Limitations6
+2.3 Proposed System6
+2.4 Primary Objectives6
+3. Stakeholders7
+4. System Features8
+4.1 Admin Features8
+4.2 Patient Features8
+4.3 Doctor Features9
+5. Functional Requirements10
+5.1 Authentication Requirements10
+5.2 Patient Module Requirements10
+5.3 Doctor & Admin Module Requirements10
+6. AI Module Requirements12
+6.1 Dataset & DR Classification12
+6.2 Image Preprocessing12
+6.3 EfficientNetB3 Architecture12
+6.4 Recommendation Engine12
+7. System Workflow13
+7.1 Retina Scan & AI Prediction Workflow13
+7.2 Doctor Verification Workflow13
+7.3 Appointment Booking Workflow13
+7.4 Prescription Workflow13
+8. Use Case Analysis14
+8.1 Patient Use Cases14
+8.2 Doctor Use Cases14
+8.3 Admin Use Cases14
+9. System Architecture15
+9.1 Architecture Overview15
+9.2 Key Architectural Decisions15
+10. Database Design16
+10.1 Entity Overview16
+10.2 Key Entity Relationships16
+11. Test Cases17
+11.1 Authentication Test Cases17
+11.2 AI Prediction Test Cases17
+11.3 Appointment & Prescription Test Cases17
+11.4 Security Test Cases17
+12. Non-Functional Requirements19
+13. Security Requirements20
+13.1 Authentication & RBAC20
+13.2 Password & File Security20
+13.3 Data Privacy20
+14. Assumptions, Constraints & Risks21
+14.1 Assumptions21
+14.2 Constraints21
+14.3 Key Risks & Mitigation21
+15. User Interface Requirements22
+16. Reporting Requirements & Future Enhancements23
+16.1 Prediction Report (PDF)23
+16.2 Prescription Report (PDF)23
+16.3 Planned Future Enhancements23
+17. Conclusion24
+1. Introduction
+1.1 Purpose
+This Software Requirements Specification (SRS) document provides a comprehensive and structured description of the RetinaCare AI platform. It serves as the primary reference for design, development, testing, and deployment, communicating intent, scope, and detailed requirements to all stakeholders including developers, mentors, project guides, and evaluators.
+1.2 Scope
+RetinaCare AI is an AI-powered healthcare web application for early detection and monitoring of Diabetic Retinopathy (DR) — a serious eye disease caused by diabetes that can lead to blindness if untreated. The platform serves three user types: patients, doctors, and administrators. Major functional areas include:
+AI-based retinal image analysis using deep learning (EfficientNetB3) for disease classification and severity staging.
+Patient portal for uploading retinal images, receiving predictions, viewing health history, and consulting verified doctors.
+Doctor portal for managing appointments, reviewing AI reports, issuing prescriptions, and setting consultation availability.
+Admin panel for managing users, verifying doctors, monitoring activity, and reviewing analytics.
+Healthcare chatbot providing educational information about Diabetic Retinopathy.
+PDF report generation for prediction results and prescriptions.
+1.3 Intended Audience
+This document is intended for: development team members, project mentors and guides, QA/testing team, evaluators and reviewers, and future maintainers of the system.
+1.4 Definitions and Abbreviations
+Term / Acronym
+Definition
+DR
+Diabetic Retinopathy — a diabetes complication causing retinal damage
+SRS
+Software Requirements Specification
+AI / ML
+Artificial Intelligence / Machine Learning
+EfficientNetB3
+A CNN architecture optimized for accuracy vs. compute efficiency
+JWT
+JSON Web Token — stateless authentication mechanism
+RBAC
+Role-Based Access Control
+REST
+Representational State Transfer — architectural style for APIs
+ORM
+Object Relational Mapper
+APTOS
+Asia Pacific Tele-Ophthalmology Society (2019 Kaggle dataset)
+CLAHE
+Contrast Limited Adaptive Histogram Equalization — image preprocessing technique
+PDF
+Portable Document Format
+SPA
+Single Page Application
+1.5 References
+APTOS 2019 Blindness Detection Dataset — Kaggle
+DDR Dataset — Diabetic Retinopathy Detection Dataset
+EfficientNet: Rethinking Model Scaling for CNNs — Tan & Le, 2019
+FastAPI Official Documentation — https://fastapi.tiangolo.com
+React.js Official Documentation — https://react.dev
+TensorFlow/Keras Documentation — https://www.tensorflow.org
+2. Project Overview
+2.1 Problem Statement
+Despite established diagnostic criteria for Diabetic Retinopathy, a significant gap exists between screening need and access to qualified medical evaluation. Key problems addressed by this platform include:
+Patients with diabetes lack convenient, affordable access to retinal screening.
+Manual review of retinal images by ophthalmologists is slow and resource-intensive.
+No integrated platform combines AI-based screening with direct doctor consultation and health record management.
+Patients have no easy way to track their eye health progression over time.
+Doctors lack a centralized system to manage patient records, appointments, and prescriptions efficiently.
+2.2 Existing System & Limitations
+Current DR screening approaches fall into two categories: hospital-based clinical examination (requiring physical visits) and isolated AI screening tools (lacking clinical workflow integration). Neither offers a comprehensive end-to-end solution. Key limitations:
+Hospital-based screening is inconvenient and inaccessible for rural or mobility-limited patients.
+Existing AI tools are standalone and not integrated with consultation or appointment management.
+No mechanism for patients to track disease progression over time in a single platform.
+Fragmented prescription management and doctor-patient follow-up communication.
+No admin oversight, analytics, or patient education resources.
+2.3 Proposed System
+RetinaCare AI is a unified, end-to-end platform that integrates AI-powered DR screening with a complete healthcare management ecosystem. It bridges the gap between AI diagnostics and clinical workflows by providing seamless interaction between patients, doctors, and administrators through a single, secure web application.
+2.4 Primary Objectives
+Develop a deep learning model using EfficientNetB3 to classify DR severity from retinal fundus images with high accuracy.
+Build a secure, role-based web platform with distinct portals for patients, doctors, and administrators.
+Enable patients to upload retinal images, receive AI predictions, and download diagnostic PDF reports.
+Create a doctor verification workflow ensuring only credential-verified doctors are accessible to patients.
+Implement a complete appointment management system with time slot creation, booking, and tracking.
+Develop a prescription management module allowing doctors to create and share prescriptions.
+3. Stakeholders
+Role
+Description
+Responsibilities
+Administrator
+Platform governance & oversight
+Manages users, verifies doctor credentials, monitors appointments & analytics, ensures platform integrity
+Patient
+Primary end-user of the platform
+Registers, uploads retinal images, reviews predictions, books appointments, receives prescriptions, tracks health history
+Doctor
+Verified medical professional
+Registers with credentials, manages availability, handles appointments, reviews AI reports, issues prescriptions
+4. System Features
+4.1 Admin Features
+4.1.1 Admin Dashboard
+Provides high-level platform statistics: total users, verified doctors, retina scans, reports, and appointments. Includes recent activity feeds and analytics charts visualizing disease prediction distributions and monthly scan volumes.
+4.1.2 Doctor Verification & Management
+Doctors upload medical certificates during registration, entering a review queue visible only to the admin. The admin approves or rejects registrations. Only approved doctors become visible to patients. Admins can also activate/deactivate existing accounts.
+4.1.3 User & Activity Management
+Admin can view, search, and filter all registered patients and doctors, activate/deactivate accounts, and monitor all appointments and generated reports across the platform.
+4.2 Patient Features
+4.2.1 Authentication & Profile
+Self-registration with email verification, login with JWT, profile management including photo upload, and password reset via email.
+4.2.2 AI Eye Disease Detection
+Patients upload retinal fundus images via drag-and-drop. The system validates the file, submits it to the AI engine, and returns: DR classification (No DR / Mild / Moderate / Severe / Proliferative), confidence score, condition description, and personalized recommendations.
+4.2.3 Prediction Reports & Health History
+Patients can generate and download a professional PDF report of each scan, including the retinal image, classification, and recommendations. A chronological Health History module enables tracking of DR progression across visits.
+4.2.4 Doctor Discovery & Appointment Booking
+Patients browse a directory of verified doctors, filter by location, specialization, experience, and rating, view available time slots, and book appointments. Pending appointments can be cancelled.
+4.2.5 Prescriptions, Reviews & Chatbot
+Patients view and download prescriptions issued by doctors. After completed appointments, patients can rate and review doctors. An integrated AI chatbot provides educational support on DR stages, prevention, and next steps.
+4.3 Doctor Features
+4.3.1 Registration & Profile
+Doctors register with professional credentials (pending admin approval) and manage their profile including specialization, qualifications, clinic details, consultation fees, and profile photo.
+4.3.2 Availability & Appointment Management
+Doctors configure weekly time slots with specific hours per day. They receive appointment requests and can accept, reject, or reschedule them. Completed consultations are marked accordingly, with full appointment history maintained.
+4.3.3 Prescription Management & AI Detection
+Doctors create digital prescriptions (medicines, dosages, notes, follow-up instructions) linked to completed appointments, exportable as PDF. Doctors can also use the AI detection module directly during consultations.
+5. Functional Requirements
+5.1 Authentication Requirements
+Req. ID
+Description
+Input
+Output
+FR-001
+Patient Registration
+Name, email, password
+Account created, verification email sent
+FR-002
+Email Verification
+Verification token
+Account activated
+FR-003
+User Login
+Email, password
+JWT access and refresh tokens
+FR-004
+Forgot Password
+Registered email
+Password reset email sent
+FR-005
+Reset Password
+Reset token, new password
+Password updated
+FR-006
+Logout
+JWT token
+Session ended
+FR-007
+Doctor Registration
+Name, email, credentials
+Account pending admin review
+FR-008
+Change Password
+Old & new password
+Password updated
+5.2 Patient Module Requirements
+Req. ID
+Description
+Output
+FR-009
+Update Patient Profile
+Profile updated in database
+FR-010
+Upload Retinal Image (JPEG/PNG)
+AI prediction result returned
+FR-011
+View AI Prediction Result
+Classification, confidence, recommendation
+FR-012
+Generate PDF Report
+Downloadable PDF report
+FR-013
+View Report History
+Paginated list of past reports
+FR-014
+View Health Timeline
+Chronological DR progression timeline
+FR-015
+Search & Filter Doctors
+Filtered doctor list
+FR-016
+Book Appointment
+Appointment created in pending status
+FR-017
+Cancel Appointment
+Appointment cancelled
+FR-018
+View Prescriptions
+List of prescriptions
+FR-019
+Download Prescription PDF
+Downloadable PDF
+FR-020
+Rate & Review Doctor
+Review saved, rating updated
+5.3 Doctor & Admin Module Requirements
+Req. ID
+Description
+Output
+FR-021
+Update Doctor Profile
+Profile updated
+FR-022
+Create Time Slots
+Availability slots created
+FR-023
+Accept Appointment
+Appointment accepted, patient notified
+FR-024
+Reject Appointment
+Appointment rejected, patient notified
+FR-025
+Mark Appointment Completed
+Appointment closed
+FR-026
+View Patient AI Reports
+List of patient reports
+FR-027
+Create Prescription
+Prescription linked to patient & appointment
+FR-028
+Admin: Verify Doctor Account
+Doctor approved/rejected, status updated
+FR-029
+Admin: Manage User Accounts
+User activated/deactivated
+FR-030
+Admin: View Platform Analytics
+Dashboard statistics and charts
+6. AI Module Requirements
+6.1 Dataset & DR Classification
+The AI model is trained on the APTOS 2019 and DDR datasets — publicly available collections of fundus photographs labelled by expert ophthalmologists. The five standard DR severity grades are:
+Grade
+Label
+Clinical Meaning
+0
+No DR
+No signs of diabetic retinopathy
+1
+Mild DR
+Microaneurysms only
+2
+Moderate DR
+More severe than mild but less than severe
+3
+Severe DR
+Any of the '4-2-1 rule' criteria present
+4
+Proliferative DR (PDR)
+Neovascularization or vitreous hemorrhage present
+6.2 Image Preprocessing
+Resize all images to 300×300 pixels (EfficientNetB3 input size).
+Apply CLAHE (Contrast Limited Adaptive Histogram Equalization) for contrast enhancement.
+Normalize pixel values to [0, 1] range.
+Apply data augmentation (flip, rotation, zoom, brightness) during training to improve generalization.
+6.3 EfficientNetB3 Architecture
+EfficientNetB3 is a Convolutional Neural Network that scales depth, width, and resolution simultaneously using a compound scaling coefficient. It achieves strong performance with fewer parameters than comparable architectures. The model is fine-tuned (transfer learning) from ImageNet pre-trained weights on the DR dataset. The output layer uses softmax activation for 5-class classification.
+6.4 Recommendation Engine
+After classification, a rule-based engine maps the DR grade to a clinical recommendation string:
+No DR → Schedule annual routine eye check.
+Mild DR → Monitor every 6–12 months; maintain blood sugar control.
+Moderate DR → Consult an eye specialist within 3–6 months.
+Severe DR → Seek specialist consultation urgently within 4 weeks.
+Proliferative DR → Seek immediate specialist care; risk of vision loss is high.
+7. System Workflow
+7.1 Retina Scan & AI Prediction Workflow
+Patient logs in → Navigates to AI Detection module → Uploads retinal image (JPEG/PNG) → System validates file format and size → Image transmitted to FastAPI /predict endpoint → AI Engine preprocesses image (resize, CLAHE, normalize) → EfficientNetB3 runs inference → Classification + confidence score generated →  Recommendation rule applied → Results stored in database → Results displayed to patient.
+7.2 Doctor Verification Workflow
+Doctor completes registration and uploads credentials → Account created with status: Pending → Admin notified → Admin reviews credentials → If Approved: doctor status set to Active, notification sent, doctor visible to patients → If Rejected: doctor notified with reason, may re-submit.
+7.3 Appointment Booking Workflow
+Patient browses doctor directory → Selects doctor → Views available time slots → Selects slot and confirms booking → System checks real-time slot availability → Appointment created (status: Pending), slot temporarily reserved → Doctor notified → Doctor accepts or rejects → If Accepted: patient notified, slot fully reserved → If Rejected: slot released, patient informed → Doctor marks appointment as Completed after consultation.
+7.4 Prescription Workflow
+Doctor marks appointment as Completed → Doctor fills prescription form (medicines, dosages, notes, follow-up) → Prescription saved and linked to appointment and patient → Patient notified → Patient views and downloads PDF prescription → Doctor can update prescription if adjustments are needed.
+8. Use Case Analysis
+8.1 Patient Use Cases
+Field
+UC-P01: Upload Retinal Image & Receive Prediction
+Actor
+Patient
+Preconditions
+Patient is logged in and has a retinal fundus image available.
+Main Flow
+1. Navigate to AI Detection. 2. Drag & drop retinal image. 3. System validates file. 4. Image submitted to AI engine. 5. Prediction, confidence score, and recommendations displayed.
+Alternate Flow
+Invalid format or oversized file → validation error displayed, patient prompted to re-upload.
+Postconditions
+Prediction stored in DB and visible in patient report history.
+Field
+UC-P02: Book Appointment with Doctor
+Actor
+Patient
+Preconditions
+Patient logged in; at least one verified doctor with available slots exists.
+Main Flow
+1. Search doctor directory. 2. Filter by specialization/rating. 3. View doctor profile and slots. 4. Select slot and confirm. 5. System creates pending appointment.
+Alternate Flow
+Selected slot already booked → patient notified, prompted to choose another.
+Postconditions
+Appointment record created in pending status. Doctor receives notification.
+8.2 Doctor Use Cases
+Field
+UC-D01: Accept or Reject Appointment
+Actor
+Doctor
+Preconditions
+Doctor is approved & logged in; a pending appointment exists.
+Main Flow
+1. Doctor views pending appointments. 2. Reviews patient details and requested slot. 3. Accepts or rejects. 4. Patient notified of decision.
+Postconditions
+Appointment status updated to Accepted or Rejected; slot reserved or released.
+8.3 Admin Use Cases
+Field
+UC-A01: Verify Doctor Account
+Actor
+Administrator
+Preconditions
+Admin is logged in; a doctor registration with uploaded credentials is pending.
+Main Flow
+1. Admin views verification queue. 2. Clicks on doctor profile. 3. Reviews certificate and license. 4. Clicks Approve to activate account.
+Alternate Flow
+Invalid credentials → Admin clicks Reject with reason; doctor notified.
+Postconditions
+Doctor account activated; doctor visible to patients and can accept appointments.
+9. System Architecture
+9.1 Architecture Overview
+The platform follows a modern, layered client-server architecture with clear separation of concerns across four tiers:
+Tier
+Technology
+Responsibility
+Frontend
+React.js + Vite + Tailwind CSS
+User interface, role-based routing, API communication
+Backend
+FastAPI (Python)
+Business logic, JWT auth, RBAC, RESTful API endpoints
+AI Service
+TensorFlow / Keras + OpenCV
+Image preprocessing, EfficientNetB3 inference
+Database
+PostgreSQL + SQLAlchemy
+Data persistence, relational integrity, file path storage
+9.2 Key Architectural Decisions
+Frontend: React SPA with role-based routing; Axios for HTTP requests; useState/useContext for state management.
+Backend: FastAPI organized into route modules (auth, patients, doctors, admin, appointments, predictions, prescriptions). Alembic for DB migrations; bcrypt for password hashing.
+AI Service: EfficientNetB3 model loaded once at server startup and served via /predict endpoint. 
+Database: PostgreSQL normalized to 3NF; foreign key constraints enforce referential integrity. File paths stored (not binary content); actual files stored server-side.
+Communication: All frontend-backend communication via HTTPS/REST APIs secured with JWT. RBAC enforced server-side.
+10. Database Design
+10.1 Entity Overview
+Entity
+Purpose
+Key Attributes
+Users
+All registered user accounts
+id, full_name, email, password_hash, role, is_active, is_verified
+DoctorProfiles
+Extended professional info for doctors
+user_id (FK), specialization, experience_years, clinic_name, fee
+DoctorVerification
+Credential review tracking
+doctor_id (FK), certificate_path, status, rejection_reason, reviewed_at
+RetinaScans
+Each retinal image uploaded for analysis
+id, patient_id (FK), image_path, uploaded_at
+Predictions
+AI model output per scan
+scan_id (FK), dr_grade, dr_label, confidence_score, recommendation
+Reports
+Generated PDF reports
+patient_id (FK), scan_id (FK), prediction_id (FK), report_pdf_path
+TimeSlots
+Doctor availability slots
+doctor_id (FK), day_of_week, start_time, end_time, is_available
+Appointments
+Patient-doctor appointment bookings
+patient_id (FK), doctor_id (FK), slot_id (FK), status, created_at
+Prescriptions
+Prescriptions issued by doctors
+appointment_id (FK), doctor_id, patient_id, medicines (JSON), notes
+Reviews
+Patient ratings for doctors
+patient_id (FK), doctor_id (FK), appointment_id (FK), rating (1–5)
+ChatbotHistory
+Chatbot interaction session logs
+user_id (FK), session_id, messages (JSON), started_at
+10.2 Key Entity Relationships
+Relationship
+Cardinality
+Description
+User → DoctorProfile
+1 : 1
+One doctor user has exactly one extended profile
+User (Patient) → RetinaScan
+1 : N
+One patient can have many retinal scans over time
+RetinaScan → Prediction
+1 : 1
+Each scan yields exactly one AI prediction
+Prediction → Report
+1 : 1
+Each prediction generates at most one PDF report
+Doctor → TimeSlot
+1 : N
+One doctor can have many availability time slots
+Patient + Doctor → Appointment
+N : M
+Patients book appointments with multiple doctors
+Appointment → Prescription
+1 : 1
+One completed appointment yields one prescription
+Patient + Doctor → Review
+N : M
+Patients review doctors after completed appointments
+11. Test Cases
+11.1 Authentication Test Cases
+TC ID
+Scenario
+Expected Result
+Type
+TC-001
+Patient registration with valid data
+Account created; verification email sent
+Positive
+TC-002
+Registration with duplicate email
+Error: Email already exists
+Negative
+TC-003
+Login with valid credentials
+JWT tokens returned; redirect to dashboard
+Positive
+TC-004
+Login with invalid password
+Error: Invalid credentials
+Negative
+TC-005
+Login without email verification
+Error: Email not verified
+Negative
+TC-006
+Email verification with valid token
+Account activated; login allowed
+Positive
+TC-007
+Password reset with valid token
+Password updated; login succeeds
+Positive
+11.2 AI Prediction Test Cases
+TC ID
+Scenario
+Expected Result
+Type
+TC-008
+Upload valid retinal image
+DR grade, confidence score
+Positive
+TC-009
+Upload corrupted / empty image
+Error: Invalid or unreadable image
+Negative
+TC-010
+Confidence score range check
+Score returned in [0, 1] range
+Positive
+TC-012
+Correct recommendation per DR grade
+Correct recommendation text for each grade
+Positive
+TC-013
+Prediction response time
+Response returned within 5 seconds
+Performance
+11.3 Appointment & Prescription Test Cases
+TC ID
+Scenario
+Expected Result
+Type
+TC-014
+Book an available slot
+Appointment created in Pending status
+Positive
+TC-015
+Book an already-occupied slot
+Error: Slot not available
+Negative
+TC-016
+Doctor accepts appointment
+Status changed to Accepted; patient notified
+Positive
+TC-017
+Doctor rejects appointment
+Status changed to Rejected; slot released
+Positive
+TC-018
+Mark appointment as completed
+Status updated; review option unlocked
+Positive
+TC-019
+Create prescription for patient
+Prescription saved and visible to patient
+Positive
+TC-020
+Download prescription PDF
+PDF downloaded with all details
+Positive
+11.4 Security Test Cases
+TC ID
+Scenario
+Expected Result
+Type
+TC-021
+Access protected API without JWT
+401 Unauthorized response
+Negative
+TC-022
+Patient accesses admin endpoint
+403 Forbidden response
+Negative
+TC-023
+Upload unsupported file type (.exe, .pdf)
+Error: Only JPEG/PNG accepted
+Negative
+TC-024
+Upload oversized image (> 5MB)
+Error: File size exceeds allowed limit
+Negative
+TC-025
+Use expired JWT token
+401 Unauthorized: Token expired
+Negative
+12. Non-Functional Requirements
+Category
+Requirement
+Security
+JWT-based auth on all protected endpoints; RBAC enforced server-side; bcrypt password hashing; HTTPS for all communications; file upload validation (type + size).
+Performance
+AI prediction pipeline: results within 5 seconds under normal load. API database queries: response within 500ms. Supports ≥50 concurrent users without degradation.
+Scalability
+Docker containerization for horizontal scaling. Database connection pooling. AI inference capable of being offloaded to dedicated GPU environment.
+Availability
+Target 99% uptime. Error handling and retry logic for image uploads and predictions. Atomic database transactions to prevent partial updates.
+Maintainability
+Modular, layered architecture with clear separation. Inline documentation and consistent naming. Alembic for schema migrations.
+Usability
+Responsive UI on desktop browsers. Intuitive patient interface requiring no technical training. Descriptive error messages. Loading indicators during AI processing.
+Portability
+Deployable on any Linux-based server. Docker recommended for environment consistency. Compatible with Chrome, Firefox, Safari, and Edge.
+13. Security Requirements
+13.1 Authentication & RBAC 
+JWT tokens are used for stateless authentication. Access tokens are short-lived (30 minutes); refresh tokens are long-lived (7 days). Three roles are defined — Admin, Doctor, Patient — with server-side role guards on every protected endpoint. Role verification occurs independently of client-side routing to prevent API bypass.
+13.2 Password & File Security
+All passwords are hashed using bcrypt before storage; plain-text passwords are never stored or logged. Password reset tokens are single-use, time-limited, and cryptographically random. Uploaded retinal images are validated for MIME type and extension (JPEG/PNG only); file size is limited to prevent DoS attacks. Files are served through authenticated API endpoints that verify the requesting user's ownership.
+13.3 Data Privacy
+Patient health records, prediction results, and prescriptions are restricted to that patient, their assigned doctors, and the admin. Doctors cannot access records outside their own appointment history. All transmissions occur over encrypted HTTPS connections.
+14. Assumptions, Constraints & Risks
+14.1 Assumptions
+Users have access to a fundus camera or retinal imaging device for standard photographs.
+Doctors are licensed medical professionals who provide accurate credentials.
+Email delivery services are configured and functional for verification and notification emails.
+14.2 Constraints
+Project must be completed within a 20-day internship timeline, limiting initial feature scope.
+AI model is limited to the 5 standard DR severity grades; cannot detect other eye diseases.
+Chatbot is limited to predefined DR and eye care knowledge; not a general-purpose assistant.
+Video consultation, payment gateway integration, and multi-server clustering are out of scope.
+14.3 Key Risks & Mitigation
+Risk
+Impact
+Mitigation Strategy
+AI produces incorrect DR classification
+High
+Train on diverse datasets; display confidence. include medical disclaimer.
+Poor image quality leading to unreliable predictions
+High
+Image quality validation before prediction; guidance on capturing valid retinal images.
+Fraudulent doctor registration
+High
+Admin-reviewed verification with mandatory credential uploads; doctors invisible until approved.
+Unauthorized data access
+High
+JWT authentication + RBAC on all endpoints; encrypted HTTPS; authenticated file access.
+Dataset bias towards specific populations
+Medium
+Use multiple datasets; apply data augmentation; document model limitations.
+15. User Interface Requirements
+Dashboard
+Key UI Elements
+Patient Dashboard
+Recent scan summary card; navigation to AI Detection, Report History, Health Timeline, Find a Doctor, Appointments, Prescriptions; prominent CTA for first-time scan upload.
+Doctor Dashboard
+Pending appointment requests list; today's schedule overview; navigation to Appointments, Patient Records, Prescriptions, Availability, AI Detection; notification system for new requests.
+Admin Dashboard
+Platform KPI metrics (users, doctors, scans, reports, appointments); analytics charts (disease distribution, monthly trends, user growth); navigation to Verification Queue, User Management, Reports, Analytics with sortable/filterable data tables.
+16. Reporting Requirements & Future Enhancements
+16.1 Prediction Report (PDF)
+Professionally formatted PDF including: patient name and ID, scan date/time, original retinal image, predicted DR grade and label, confidence percentage, condition description, AI-generated recommendations, and a medical disclaimer footer.
+16.2 Prescription Report (PDF)
+Formal document including: doctor's name, qualifications, and clinic details; patient name and ID; date; medication table (name, dosage, frequency, duration); clinical notes; follow-up instructions; and a digital signature placeholder.
+16.3 Planned Future Enhancements
+Mobile Application (iOS & Android) with camera-based retinal image capture.
+Video Consultation via WebRTC or Twilio for full telemedicine capability.
+Payment Gateway Integration for in-platform consultation fee processing.
+Multi-language Support (i18n) for non-English speaking users.
+Detection of Additional Eye Diseases: glaucoma, AMD, diabetic macular edema.
+Hospital & Clinic Integration via API for EHR synchronization and automated referrals.
+Push Notifications (email/SMS) for appointment updates and health reminders.
+17. Conclusion
+RetinaCare AI represents a meaningful step toward democratizing access to diabetic eye disease screening through the power of artificial intelligence and integrated digital health management. This SRS has detailed the complete scope of the platform — from user roles, functional requirements, and AI model specifications to system architecture, database design, test cases, security measures, and future enhancements.
+The platform addresses a genuine and urgent healthcare need: early detection of Diabetic Retinopathy where specialist access is limited. By combining a state-of-the-art EfficientNetB3 deep learning model, a seamless doctor consultation workflow, and a patient-centered health management interface, RetinaCare AI is positioned as a complete eye health ecosystem — not merely a screening tool.
+The modular architecture, documented APIs, and well-defined database schema will facilitate the addition of new features, integrations, and AI capabilities as the platform evolves beyond the internship scope without requiring significant re-engineering of the core system.
+— End of Document —
